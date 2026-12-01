@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BridgeLearn</title>
+<style>
+/* BridgeLearn design system. Colours are CSS variables, so switching theme = changing data-theme. */
+:root{--bg:#f4f5fa;--card:#fff;--tx:#0e1530;--mu:#566079;--ac:#4f46e5;--onac:#fff;--soft:#eceafd;--bd:#dfe3ee;--ok:#12703a;--okbg:#e4f6ea;--bad:#a61b1b;--badbg:#fdeaea;--nav:#0e1530;--navtx:#c9d0e8}
+[data-theme=dark]{--bg:#0a0f22;--card:#131a33;--tx:#e9edfb;--mu:#a0aac7;--ac:#9a9cff;--onac:#0a0f22;--soft:#1f2850;--bd:#27315a;--ok:#6ee79a;--okbg:#10301e;--bad:#ff9a9a;--badbg:#3a1618;--nav:#060a18;--navtx:#b4bddb}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5rem;letter-spacing:-.01em}h1{font-size:1.9rem}h2{font-size:1.3rem}h3{font-size:1.05rem}
+p{margin:.4rem 0}a{color:var(--ac)}.mu{color:var(--mu);font-size:.92rem}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:8px;z-index:9}
+.shell{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
+nav{background:var(--nav);padding:1.2rem .8rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.2rem}
+nav b{color:#fff;font-size:1.25rem;padding:0 .7rem 1rem}nav b span{color:#9a9cff}
+nav a{color:var(--navtx);text-decoration:none;padding:.55rem .7rem;border-radius:10px}
+nav a:hover{background:#ffffff14}nav a[aria-current=page]{background:#4f46e5;color:#fff}
+main{padding:1.6rem clamp(1rem,3vw,2.4rem);max-width:1040px;width:100%}
+.top{display:flex;justify-content:flex-end;margin-bottom:.6rem}
+#net{font-size:.82rem;padding:.2rem .7rem;border-radius:99px;background:var(--okbg);color:var(--ok)}#net.off{background:var(--badbg);color:var(--bad)}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:1.1rem 1.2rem}
+.hero{background:linear-gradient(135deg,#141c46,#4f46e5);color:#fff;border:0}.hero .mu{color:#d5d9ff}
+.btn{display:inline-block;font:inherit;font-weight:600;background:var(--ac);color:var(--onac);border:0;border-radius:10px;padding:.6rem 1.1rem;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--tx)}.hero .btn{background:#fff;color:#1b2160}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.8rem 0}
+.tag{font-size:.8rem;background:var(--soft);padding:.1rem .6rem;border-radius:99px;color:var(--tx)}
+.meter{height:10px;background:var(--soft);border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ac)}
+.chart{display:flex;gap:.5rem;align-items:flex-end;height:130px;margin-top:.6rem}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.78rem;color:var(--mu)}
+.bar i{width:100%;background:var(--ac);border-radius:6px 6px 0 0;min-height:3px}
+label{display:block;font-weight:600;margin:.8rem 0 .25rem}
+input,select{font:inherit;width:100%;padding:.6rem .7rem;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:.8rem 1rem;margin:.5rem 0;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{padding:.8rem 1rem;border-radius:12px;margin:.8rem 0}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.bad{background:var(--badbg);color:var(--bad)}.fb p{color:var(--tx)}
+.chat{display:flex;flex-direction:column;gap:.6rem;max-height:52vh;overflow:auto;padding:.4rem 0}
+.msg{padding:.7rem 1rem;border-radius:14px;max-width:85%}.msg.u{align-self:flex-end;background:var(--ac);color:var(--onac)}.msg.b{background:var(--soft)}
+.notice{border-left:4px solid var(--ac);background:var(--soft);padding:.6rem 1rem;border-radius:8px;font-size:.92rem}
+.narrow{max-width:460px;margin:4vh auto;padding:1rem}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:760px){.shell{grid-template-columns:1fr}
+nav{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;overflow-x:auto;padding:.4rem;z-index:5}nav b{display:none}nav a{white-space:nowrap;font-size:.88rem}
+main{padding-bottom:5rem}}
+@media(prefers-reduced-motion:no-preference){.meter i,.bar i{transition:height .4s,width .4s}}
+[tabindex="-1"]:focus{outline:none}
+
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app"></div>
+<noscript>BridgeLearn needs JavaScript to run.</noscript>
+<script>
+/* Sample content for the MVP: 4 lessons, 12 questions. Written for demonstration;
+   have a teacher review it before real classroom use. Lesson id doubles as topic id. */
+const LESSONS=[
+{id:'fractions',subject:'Mathematics',title:'Fractions Basics',level:'Easy',mins:8,kw:['fraction'],
+ intro:'A fraction describes a part of a whole, like 3 slices of a pizza cut into 4 equal slices.',
+ obj:['Name the numerator and denominator','Find equivalent fractions','Add fractions with the same denominator'],
+ body:'In 3/4, the bottom number (denominator) says how many equal parts the whole is cut into. The top number (numerator) says how many parts we take. Fractions that name the same amount are equivalent: multiply or divide the top and bottom by the same number, so 1/2 = 2/4 = 4/8. To add fractions with the same denominator, add the numerators and keep the denominator.',
+ ex:'A chocolate bar has 8 squares. You eat 2 and your friend eats 3. Together: 2/8 + 3/8 = 5/8 of the bar.',
+ keys:['Denominator = total equal parts','Numerator = parts taken','Same denominator: add the tops only']},
+{id:'photosynthesis',subject:'Science',title:'Photosynthesis',level:'Easy',mins:7,kw:['photosynth'],
+ intro:'Photosynthesis is how plants make their own food using sunlight.',
+ obj:['State what plants need for photosynthesis','Name what plants produce','Explain why it matters for living things'],
+ body:'Leaves contain chlorophyll, a green pigment that captures energy from sunlight. The plant takes in carbon dioxide from the air through tiny holes in its leaves and water from the soil through its roots. Using light energy, it turns them into glucose (a sugar used as food) and releases oxygen.',
+ ex:'A plant kept in a dark cupboard for a week turns pale and weak, because without light it cannot make glucose.',
+ keys:['Needs: sunlight, water, carbon dioxide','Makes: glucose and oxygen','Chlorophyll captures the light']},
+{id:'newton',subject:'Science',title:"Newton's Laws of Motion",level:'Medium',mins:10,kw:['newton','force','motion'],
+ intro:"Newton's three laws explain how forces change the way things move.",
+ obj:['Describe inertia','Use force = mass x acceleration','Explain action and reaction pairs'],
+ body:'Law 1: an object keeps doing what it is doing (staying still or moving steadily) unless a force acts on it. Law 2: force = mass x acceleration (F = ma), so the same push speeds up a light object more than a heavy one. Law 3: when object A pushes on object B, B pushes back on A with an equal force in the opposite direction.',
+ ex:'When a bus brakes suddenly, you lurch forward: your body wants to keep moving (Law 1). A rocket pushes gas down, and the gas pushes the rocket up (Law 3).',
+ keys:['Forces change motion','F = m x a','Forces come in pairs']},
+{id:'grammar',subject:'English',title:'Nouns and Verbs',level:'Easy',mins:6,kw:['noun','verb','grammar'],
+ intro:'Nouns name things. Verbs show actions or states. Almost every sentence needs both.',
+ obj:['Spot nouns in a sentence','Spot verbs in a sentence','Match verbs to their subjects'],
+ body:'A noun is a person, place, thing or idea: teacher, Bengaluru, book, honesty. A verb is an action or state: run, read, is. In the present tense, he, she and it usually take a verb ending in -s or -es: she goes, he reads. I, you, we and they do not: I go, they read.',
+ ex:'In "Maya reads a book", Maya and book are nouns, and reads is the verb.',
+ keys:['Noun = name of something','Verb = action or state','he/she/it + verb with -s']}];
+const QS=[
+{t:'fractions',l:'Easy',q:'Which fraction is equal to 1/2?',o:['2/4','1/3','2/3','3/5'],a:0,e:'Divide the top and bottom of 2/4 by 2 and you get 1/2.'},
+{t:'fractions',l:'Easy',q:'What is 1/4 + 2/4? (write it as a fraction)',ans:['3/4'],e:'The denominators match, so add the numerators: 1 + 2 = 3. The answer is 3/4.'},
+{t:'fractions',l:'Medium',q:'Which is larger: 3/4 or 2/3?',o:['3/4','2/3','They are equal','Cannot tell'],a:0,e:'Use a common denominator of 12: 3/4 = 9/12 and 2/3 = 8/12. So 3/4 is larger.'},
+{t:'photosynthesis',l:'Easy',q:'Which gas do plants take in for photosynthesis?',o:['Oxygen','Carbon dioxide','Nitrogen','Hydrogen'],a:1,e:'Plants take in carbon dioxide from the air and release oxygen.'},
+{t:'photosynthesis',l:'Easy',q:'Name the green pigment that captures sunlight.',ans:['chlorophyll'],e:'Chlorophyll is the green pigment in leaves that captures light energy.'},
+{t:'photosynthesis',l:'Medium',q:'What does a plant make during photosynthesis?',o:['Glucose and oxygen','Carbon dioxide and water','Only water','Nitrogen and soil'],a:0,e:'Carbon dioxide and water are the inputs. Glucose and oxygen are the outputs.'},
+{t:'newton',l:'Easy',q:'A ball rolling on rough ground slows down. Which force mainly causes this?',o:['Friction','Magnetism','Light','Sound'],a:0,e:'Friction acts against the motion. Without a force, the ball would keep rolling (Law 1).'},
+{t:'newton',l:'Medium',q:'The same force pushes a heavy box and a light box. Which accelerates more?',o:['The light box','The heavy box','Both the same','Neither'],a:0,e:'F = ma, so a = F/m. For the same force, a smaller mass gives a bigger acceleration.'},
+{t:'newton',l:'Medium',q:'A 2 kg object is pushed with a force of 10 N. What is its acceleration in m/s2? (number only)',ans:['5','5 m/s2','5 m/s²'],e:'a = F / m = 10 / 2 = 5 m/s2.'},
+{t:'grammar',l:'Easy',q:'Which word is a noun in "The dog barked loudly"?',o:['dog','barked','loudly','The'],a:0,e:'A dog is a thing (an animal), so it is a noun. "Barked" is the verb.'},
+{t:'grammar',l:'Easy',q:'Which word is the verb in "Maya reads a book"?',ans:['reads'],e:'"Reads" is the action. Maya and book are nouns.'},
+{t:'grammar',l:'Medium',q:'Which sentence uses the correct verb form?',o:['She go to school.','She goes to school.','She going to school.','She gone to school.'],a:1,e:'With he, she or it in the present tense, the verb usually takes -s or -es.'}];
+/* SAMPLE translations (fractions only). Written by the app author, NOT professionally reviewed. */
+const TR={fractions:{
+hi:'भिन्न किसी पूरे का एक हिस्सा दिखाती है। 3/4 में पूरे को 4 बराबर भागों में बाँटा गया है और हम 3 भाग लेते हैं।',
+kn:'ಭಿನ್ನರಾಶಿ ಒಂದು ಪೂರ್ಣದ ಒಂದು ಭಾಗವನ್ನು ತೋರಿಸುತ್ತದೆ. 3/4 ರಲ್ಲಿ ಪೂರ್ಣವನ್ನು 4 ಸಮಾನ ಭಾಗಗಳಾಗಿ ಮಾಡಿ 3 ಭಾಗಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತೇವೆ.',
+te:'భిన్నం ఒక పూర్ణంలోని భాగాన్ని చూపిస్తుంది. 3/4 లో పూర్ణాన్ని 4 సమాన భాగాలుగా చేసి 3 భాగాలు తీసుకుంటాం.'}};
+
+</script>
+<script>
+/* BridgeLearn app. Plain script (no modules) so it works by double-clicking index.html.
+   Sections: store -> helpers -> views -> quiz -> assistant -> events. */
+(()=>{
+const KEY='bridgelearn.v1',LANGS={en:'English',hi:'Hindi',kn:'Kannada',te:'Telugu'};
+const dark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
+const DEF=()=>({p:null,theme:dark()?'dark':'light',goal:5,at:[],done:[],saved:[],recent:[]});
+/* STORE: one object S, saved to localStorage after every change. at = the attempt log. */
+let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)))}catch(e){S=DEF()}
+S=clean(S);
+/* Stored data may be old, hand-edited or corrupt: keep only well-formed values so no screen can crash on it. */
+function clean(s){const ids=LESSONS.map(l=>l.id),arr=(a,f)=>Array.isArray(a)?a.filter(f):[];
+ s.at=arr(s.at,x=>x&&typeof x==='object'&&ids.includes(x.t)&&typeof x.ts==='number');
+ for(const k of['done','saved','recent'])s[k]=arr(s[k],x=>ids.includes(x));
+ s.goal=Math.max(1,Math.min(50,+s.goal||5));if(s.theme!=='dark')s.theme='light';
+ if(!s.p||typeof s.p!=='object'||!s.p.name)s.p=null;else{s.p.name=String(s.p.name).slice(0,30);s.p.lang=LANGS[s.p.lang]?s.p.lang:'en';s.p.grade=+s.p.grade||7;s.p.pref=s.p.pref==='detailed'?'detailed':'short'}
+ return s}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const L=id=>LESSONS.find(l=>l.id===id),has=(a,x)=>a.includes(x);
+const acc=a=>a.length?a.filter(x=>x.ok).length/a.length:0;
+let Q=null,CHAT=[],QCFG={topic:'all',diff:'Any'},LIB={q:'',s:'',v:''},RESET=false,FLASH='';
+
+/* INSIGHTS: derived from the attempt log. Weak = at least 3 recent answers and under 60% correct. */
+function stats(){return LESSONS.map(l=>{const a=S.at.filter(x=>x.t===l.id),r=a.slice(-8),n=r.length,ac=acc(r);
+ return{l,n,ac,weak:n>=3&&ac<.6,up:a.length>=6&&acc(a.slice(-3))>acc(a.slice(0,3))}})}
+const today=()=>S.at.filter(x=>dk(x.ts)===dk(Date.now())).length;
+function streak(){const days=new Set(S.at.map(x=>dk(x.ts)));let n=0,d=new Date();if(!days.has(dk(d)))d.setDate(d.getDate()-1);
+ while(days.has(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+const lessonCard=l=>`<div class="card"><span class="tag">${l.subject}</span> <span class="tag">${l.level}</span> <span class="tag">${l.mins} min</span>
+ <h3 style="margin-top:.6rem">${l.title}</h3><p class="mu">${l.intro}</p><a class="btn alt" href="#/lesson/${l.id}">Open lesson</a>${has(S.done,l.id)?' <span class="mu">Completed</span>':''}</div>`;
+const empty=(t,href,label)=>`<div class="card"><p>${t}</p><a class="btn" href="${href}">${label}</a></div>`;
+
+/* VIEWS: each returns an HTML string. */
+const V={
+dash(){const p=S.p,t=today(),pct=Math.min(100,Math.round(t/S.goal*100)),st=stats(),weak=st.filter(x=>x.weak);
+ const next=LESSONS.find(l=>weak[0]?l.id===weak[0].l.id:!has(S.done,l.id))||LESSONS[0];
+ const rec=LESSONS.filter(l=>l.id!==next.id&&!has(S.done,l.id)).slice(0,2);
+ const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('en',{weekday:'short'}),S.at.filter(x=>dk(x.ts)===dk(d)).length]}),mx=Math.max(1,...wk.map(x=>x[1]));
+ return`<h1>Hello, ${esc(p.name)}</h1><p class="mu">Grade ${p.grade} · explanations in ${LANGS[p.lang]}</p>
+ <div class="card hero"><h2>${weak[0]?'Suggested next step':'Continue learning'}</h2><p><b>${next.title}</b></p><p class="mu">${weak[0]?'This topic needs a bit more practice. Reviewing it first can help.':next.intro}</p><div class="row"><a class="btn" href="#/lesson/${next.id}">Continue learning</a></div></div>
+ <div class="grid"><div class="card"><h3>Today's goal</h3><p>${t} of ${S.goal} questions${t>=S.goal?'. Goal reached!':''}</p><div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+ <p class="mu">Streak: ${streak()} day${streak()===1?'':'s'}</p></div>
+ <div class="card"><h3>Practice more</h3>${weak.length?weak.map(w=>`<p>${w.l.title} <a href="#/quiz/${w.l.id}">Practise</a></p>`).join(''):'<p class="mu">No topics flagged. Answer a few questions and your insights will appear here.</p>'}</div></div>
+ <div class="card"><h3>Questions answered this week</h3><div class="chart" role="img" aria-label="Bar chart of questions answered per day: ${wk.map(x=>x[0]+' '+x[1]).join(', ')}">${wk.map(([d,v])=>`<div class="bar">${v}<i style="height:${v/mx*80}%"></i>${d}</div>`).join('')}</div></div>
+ <h2 style="margin-top:1.4rem">Recommended lessons</h2><div class="grid">${rec.length?rec.map(lessonCard).join(''):empty('You have completed every lesson in this demo.','#/quiz','Practise instead')}</div>
+ <h2>Recent activity</h2>${S.recent.length?`<div class="grid">${S.recent.slice(0,3).map(id=>lessonCard(L(id))).join('')}</div>`:empty('No lessons viewed yet.','#/lib','Browse the library')}`},
+lib(){return`<h1>Library</h1><div class="grid"><div><label for="q">Search</label><input id="q" data-lib="q" value="${esc(LIB.q)}" placeholder="Try fractions or plants"></div>
+ <div><label for="s">Subject</label><select id="s" data-lib="s"><option value="">All</option>${['Mathematics','Science','English'].map(x=>`<option ${LIB.s===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div><label for="v">Level</label><select id="v" data-lib="v"><option value="">All</option>${['Easy','Medium'].map(x=>`<option ${LIB.v===x?'selected':''}>${x}</option>`).join('')}</select></div></div><div class="grid" id="libres">${libRes()}</div>`},
+lesson(id){const l=L(id);if(!l)return empty('That lesson was not found.','#/lib','Back to library');
+ S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,5);save();const sv=has(S.saved,id),tr=TR[id]&&TR[id][S.p.lang];
+ return`<p><a href="#/lib">Library</a></p><h1>${l.title}</h1><div class="row"><span class="tag">${l.subject}</span><span class="tag">${l.level}</span><span class="tag">${l.mins} min</span></div>
+ <div class="row"><button class="btn alt" data-act="save" data-id="${id}" aria-pressed="${sv}">${sv?'Saved (tap to remove)':'Save for offline'}</button><button class="btn alt" data-act="done" data-id="${id}">${has(S.done,id)?'Completed':'Mark complete'}</button></div>
+ <div class="card"><p>${l.intro}</p><h3>You will learn to</h3><ul>${l.obj.map(o=>`<li>${o}</li>`).join('')}</ul><h3>Explanation</h3><p>${l.body}</p>
+ <details ${S.p.pref==='detailed'?'open':''}><summary>Worked example</summary><p>${l.ex}</p></details><h3>Key takeaways</h3><ul>${l.keys.map(o=>`<li>${o}</li>`).join('')}</ul></div>
+ ${S.p.lang!=='en'?`<div class="notice" style="margin-top:1rem">${tr?`<b>Sample translation (${LANGS[S.p.lang]}), not professionally reviewed:</b><p lang="${S.p.lang}">${tr}</p>`:`No ${LANGS[S.p.lang]} translation exists for this lesson yet. In this demo only Fractions has a sample translation. The English text is shown.`}</div>`:''}
+ <div class="row"><a class="btn" href="#/quiz/${id}">Practise this topic</a></div>`},
+quiz(a){if(a){QCFG.topic=a;Q=null}
+ if(Q&&Q.done)return results();if(Q)return question();
+ return`<h1>Practice</h1><form class="card" data-form="qstart"><label for="t">Topic</label><select id="t" name="topic"><option value="all">All topics</option>${LESSONS.map(l=>`<option value="${l.id}" ${QCFG.topic===l.id?'selected':''}>${l.title}</option>`).join('')}</select>
+ <label for="d">Difficulty</label><select id="d" name="diff">${['Any','Easy','Medium'].map(x=>`<option ${QCFG.diff===x?'selected':''}>${x}</option>`).join('')}</select><div class="row"><button class="btn">Start quiz</button></div></form>`},
+ask(){return`<h1>Learning assistant</h1><div class="notice"><b>Demo assistant, not an AI.</b> It matches keywords to a few prepared topics (fractions, photosynthesis, Newton's laws, nouns and verbs). No AI service is connected, and it works without internet. Questions outside those topics get an honest "I don't know".</div>
+ <div class="row">${['Explain photosynthesis simply','Teach me fractions step by step','Give me an example of Newton\'s laws','Explain fractions in simple Kannada','Give me five practice questions'].map(t=>`<button class="btn alt" data-act="ask" data-t="${esc(t)}">${t}</button>`).join('')}</div>
+ <div class="chat" aria-live="polite">${CHAT.length?CHAT.map(m=>`<div class="msg ${m.u?'u':'b'}">${esc(m.t)}${m.link?`<p><a href="${m.link[0]}">${m.link[1]}</a></p>`:''}</div>`).join(''):'<p class="mu">Pick a prompt or type your own question.</p>'}</div>
+ <form class="row" data-form="chat"><label for="msg" class="mu" style="margin:0">Your question</label><input id="msg" name="msg" required autocomplete="off" style="flex:1;min-width:200px"><button class="btn">Ask</button></form>`},
+insights(){const st=stats(),n=S.at.length,tot=Math.round(acc(S.at)*100);
+ return`<h1>Learning insights</h1><div class="grid"><div class="card"><h3>Questions answered</h3><p style="font-size:1.8rem;margin:0">${n}</p></div><div class="card"><h3>Overall correct</h3><p style="font-size:1.8rem;margin:0">${n?tot+'%':'-'}</p></div><div class="card"><h3>Lessons completed</h3><p style="font-size:1.8rem;margin:0">${S.done.length} of ${LESSONS.length}</p></div></div>
+ <p class="mu">These insights are a simple pattern check on your recent answers (the last 8 per topic). They say nothing about your ability, only about which topics could use more practice.</p>
+ ${n?'':empty('Answer a few practice questions and your topic insights will appear here.','#/quiz','Start practising')}
+ <div class="grid">${st.map(x=>`<div class="card"><h3>${x.l.title}</h3><div class="meter" aria-hidden="true"><i style="width:${Math.round(x.ac*100)}%"></i></div>
+ <p>${x.n<3?'Not enough practice yet to say':x.weak?'Needs a bit more practice':'Going well'}${x.up?' · improving since you started':''}</p><p class="mu">${x.n?Math.round(x.ac*100)+'% correct over '+x.n+' recent answers':'No answers yet'}</p>
+ ${x.weak?`<div class="notice"><p>${x.l.intro}</p><div class="row"><a class="btn alt" href="#/lesson/${x.l.id}">Review the lesson</a><a class="btn" href="#/quiz/${x.l.id}">Practise again</a></div></div>`:''}</div>`).join('')}</div>`},
+saved(){const s=S.saved.map(L).filter(Boolean),r=S.recent.map(L).filter(Boolean);
+ return`<h1>Saved lessons</h1><p class="mu">Saved lessons are marked for quick access. Because everything on this device is stored locally, they open without internet once the app files are on your device.</p><div class="grid">${s.length?s.map(lessonCard).join(''):empty('You have not saved any lessons yet.','#/lib','Browse the library')}</div><h2>Recently viewed</h2><div class="grid">${r.length?r.map(lessonCard).join(''):'<p class="mu">Nothing viewed yet.</p>'}</div>`},
+settings(){const p=S.p,f=FLASH;FLASH='';return`<h1>Settings</h1>${f?`<p class="notice" role="status">${f}</p>`:''}<form class="card" data-form="settings">${profileFields(p)}
+ <label for="goal">Daily goal (questions)</label><input id="goal" name="goal" type="number" min="1" max="50" value="${S.goal}">
+ <label for="theme">Theme</label><select id="theme" name="theme"><option value="light" ${S.theme==='light'?'selected':''}>Light</option><option value="dark" ${S.theme==='dark'?'selected':''}>Dark</option></select>
+ <div class="row"><button class="btn">Save settings</button></div></form>
+ <div class="card" style="margin-top:1rem"><h3>Your data</h3><p class="mu">Everything is stored only in this browser. Nothing is sent anywhere.</p><button class="btn alt" data-act="reset">${RESET?'Click again to confirm deletion':'Delete all my data'}</button>${RESET?' <button class="btn alt" data-act="cancel">Keep my data</button>':''}</div>`}};
+
+function profileFields(p){return`<label for="name">Display name</label><input id="name" name="name" required maxlength="30" value="${esc(p.name||'')}">
+ <label for="grade">Grade</label><select id="grade" name="grade">${[5,6,7,8,9,10,11,12].map(g=>`<option ${+p.grade===g?'selected':''}>${g}</option>`).join('')}</select>
+ <label for="lang">Explanation language</label><select id="lang" name="lang">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${p.lang===k?'selected':''}>${v}</option>`).join('')}</select>
+ <label for="pref">Explanation style</label><select id="pref" name="pref"><option value="short" ${p.pref==='short'?'selected':''}>Short</option><option value="detailed" ${p.pref==='detailed'?'selected':''}>Detailed (examples open)</option></select>`}
+function onboard(){return`<main id="main" class="narrow" tabindex="-1"><h1>Welcome to BridgeLearn</h1><p>A study companion to help you understand, practise and improve. Your progress is stored only on this device. We ask for no email, phone number or other personal details.</p>
+ <form class="card" data-form="onboard">${profileFields({lang:'en',grade:7,pref:'short'})}<div class="row"><button class="btn">Start learning</button></div></form></main>`}
+function libRes(){const q=LIB.q.toLowerCase(),r=LESSONS.filter(l=>(!LIB.s||l.subject===LIB.s)&&(!LIB.v||l.level===LIB.v)&&(l.title+l.subject+l.intro+l.body).toLowerCase().includes(q));
+ return r.length?r.map(lessonCard).join(''):'<div class="card"><p>No lessons match your search. Try a shorter word or clear the filters.</p></div>'}
+
+/* QUIZ: build a list, answer one at a time, log every answer in S.at. */
+function question(){const q=Q.list[Q.i],f=Q.fb;
+ return`<p class="mu">Question ${Q.i+1} of ${Q.list.length}</p><div class="meter"><i style="width:${Q.i/Q.list.length*100}%"></i></div><h2 id="qh" tabindex="-1" style="margin-top:1rem">${esc(q.q)}</h2>
+ ${q.o?q.o.map((o,i)=>`<button class="opt ${f?(i===q.a?'ok':i===f.pick?'bad':''):''}" ${f?'disabled':''} data-act="ans" data-i="${i}">${esc(o)}</button>`).join(''):
+ `<form class="row" data-form="short"><label for="sa" class="mu" style="margin:0">Your answer</label><input id="sa" name="sa" required ${f?'disabled':''} autocomplete="off" style="flex:1;min-width:160px"><button class="btn" ${f?'disabled':''}>Check</button></form>`}
+ ${f?`<div class="fb ${f.ok?'ok':'bad'}" role="status"><b>${f.ok?'Correct!':'Not quite.'}</b><p>${q.e}</p></div><button class="btn" data-act="next">${Q.i+1<Q.list.length?'Next question':'See results'}</button>`:''}`}
+function results(){const n=Q.list.length,ok=n-Q.missed.length;
+ return`<h1>Results</h1><div class="card"><p style="font-size:1.8rem;margin:0">${ok} of ${n} correct</p><p>${Q.missed.length?'Good effort. Mistakes are how we find what to practise next. Review the ones below, then try again.':'Great work. Every answer was correct.'}</p></div>
+ ${Q.missed.map(q=>`<div class="card" style="margin-top:.8rem"><b>${esc(q.q)}</b><p>Answer: ${esc(q.o?q.o[q.a]:q.ans[0])}</p><p class="mu">${q.e}</p><a href="#/lesson/${q.t}">Review: ${L(q.t).title}</a></div>`).join('')}
+ <div class="row">${Q.missed.length?'<button class="btn" data-act="retry">Retry missed questions</button>':''}<button class="btn alt" data-act="newquiz">New quiz</button><a class="btn alt" href="#/dash">Dashboard</a></div>`}
+/* Fisher-Yates shuffle; mix() shuffles a question's options and re-points the correct index. */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mix=q=>{if(!q.o)return q;const ix=shuf(q.o.map((_,i)=>i));return{...q,o:ix.map(i=>q.o[i]),a:ix.indexOf(q.a)}};
+const norm=t=>String(t).toLowerCase().replace(/\s+/g,'').replace(/[.,!?;:]+$/,'');
+function startQuiz(list){Q={list:list.map(mix),i:0,fb:null,missed:[],done:false};go('#/quiz')}
+function record(ok){const q=Q.list[Q.i];S.at.push({t:q.t,ok,ts:Date.now()});if(!ok)Q.missed.push(q);Q.fb={ok,pick:Q.pick};save();render()}
+
+/* ASSISTANT: swap in your own via window.BL_ADAPTER = async msg => ({t:'plain text'}).
+   A real one must call YOUR backend, which holds the API key. Never put keys in this file. */
+function demo(m){m=m.toLowerCase();const l=LESSONS.find(x=>x.kw.some(k=>m.includes(k))),lg=/hindi|kannada|telugu/.exec(m),code={hindi:'hi',kannada:'kn',telugu:'te'};
+ if(/practice|quiz|test me/.test(m))return{t:'Practice works best when you try before checking. Here is a quiz'+(l?' on '+l.title:'')+'.',link:['#/quiz/'+(l?l.id:'all'),'Start practice']};
+ if(lg){const tr=l&&TR[l.id]&&TR[l.id][code[lg[0]]];return tr?{t:tr+'  (Sample translation, not professionally reviewed.)',link:['#/lesson/'+l.id,'Open lesson']}:{t:'This demo has a sample translation for Fractions only. Try: "Explain fractions in simple Kannada".'}}
+ if(l)return{t:S.p.pref==='detailed'||/step|detail/.test(m)?l.body+' Example: '+l.ex:l.intro+' Want more? Ask for it step by step.',link:['#/lesson/'+l.id,'Open the full lesson']};
+ return{t:"I'm only a demo and I don't know that yet. I can talk about fractions, photosynthesis, Newton's laws and nouns and verbs."}}
+const adapter=m=>window.BL_ADAPTER?window.BL_ADAPTER(m):demo(m);
+function chat(text){CHAT.push({u:1,t:text});Promise.resolve(adapter(text)).then(r=>{CHAT.push(r)}).catch(()=>CHAT.push({t:'Sorry, the assistant could not respond. Please try again.'})).then(render)}
+
+/* ROUTER + EVENTS */
+const go=h=>{location.hash===h?render():location.hash=h};
+let lastKey='';
+/* Remember which control had focus so it can be restored after the page is redrawn (keyboard and screen-reader users). */
+function focusKey(e){if(e.id)return'#'+e.id;const d=e.dataset||{};if(d.act)return`[data-act="${d.act}"]`+(d.id?`[data-id="${d.id}"]`:'');const f=e.closest('form[data-form]');return f&&e.tagName==='BUTTON'?`form[data-form="${f.dataset.form}"] button`:null}
+function render(){document.documentElement.dataset.theme=S.theme;const app=$('#app'),ae=document.activeElement,fk=ae&&app.contains(ae)?focusKey(ae):null,y=window.scrollY;
+ if(!S.p){app.innerHTML=onboard();document.title='Welcome - BridgeLearn';lastKey='onboard';return}
+ const [r,a]=location.hash.slice(2).split('/'),route=Object.prototype.hasOwnProperty.call(V,r)?r:'dash',key=route+'/'+(a||'');
+ if(route!=='quiz'&&Q&&Q.done)Q=null;if(route!=='settings')RESET=false;
+ const nav=[['dash','Dashboard'],['lib','Library'],['quiz','Practice'],['ask','Assistant'],['insights','Insights'],['saved','Saved'],['settings','Settings']];
+ document.title=(route==='lesson'&&L(a)?L(a).title:(nav.find(n=>n[0]===route)||[0,'Lesson'])[1])+' - BridgeLearn';
+ app.innerHTML=`<div class="shell"><nav aria-label="Main"><b>Bridge<span>Learn</span></b>${nav.map(([k,v])=>`<a href="#/${k}" ${k===route?'aria-current="page"':''}>${v}</a>`).join('')}</nav><main id="main" tabindex="-1"><div class="top"><span id="net" role="status"></span></div>${V[route](a)}</main></div>`;
+ net();const same=key===lastKey;lastKey=key;window.scrollTo(0,same?y:0);
+ const cur=$('nav a[aria-current]'),nv=$('nav');if(cur)nv.scrollLeft=cur.offsetLeft-(nv.clientWidth-cur.offsetWidth)/2;
+ if(route==='ask'){const c=$('.chat');c.scrollTop=c.scrollHeight}
+ let el=null;
+ if(route==='quiz'&&Q&&!Q.done)el=Q.fb?$('[data-act=next]'):($('#sa')||$('#qh'));
+ else if(route==='ask'&&CHAT.length&&!CHAT[CHAT.length-1].u)el=$('#msg');
+ else if(same&&fk&&$(fk))el=$(fk);
+ else if(!same||(route==='quiz'&&Q&&Q.done))el=$('#main');
+ if(el&&!el.disabled)el.focus({preventScroll:true})}
+const net=()=>{const e=$('#net');if(e){e.textContent=navigator.onLine?'Online':'Offline: lessons and practice still work';e.className=navigator.onLine?'':'off'}};
+const profile=d=>({name:d.name.trim()||'Student',grade:+d.grade,lang:d.lang,pref:d.pref});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,a=d.act;
+ if(a==='save'){S.saved=has(S.saved,d.id)?S.saved.filter(x=>x!==d.id):[...S.saved,d.id]}
+ else if(a==='done'&&!has(S.done,d.id))S.done.push(d.id);
+ else if(a==='ans'){const i=+d.i;Q.pick=i;return record(i===Q.list[Q.i].a)}
+ else if(a==='next'){Q.fb=null;Q.i++;if(Q.i>=Q.list.length)Q.done=true}
+ else if(a==='retry')return startQuiz(Q.missed.slice());
+ else if(a==='newquiz')Q=null;
+ else if(a==='ask')return chat(d.t);
+ else if(a==='reset'){if(!RESET){RESET=true;return render()}try{localStorage.removeItem(KEY)}catch(e){}S=clean(DEF());Q=null;CHAT=[];RESET=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return render()}
+ else if(a==='cancel'){RESET=false;return render()}
+ save();render()});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f)),k=f.dataset.form;
+ if(k==='onboard'){S.p=profile(d);save();go('#/dash')}
+ else if(k==='settings'){S.p=profile(d);S.goal=Math.max(1,Math.min(50,+d.goal||5));S.theme=d.theme==='dark'?'dark':'light';FLASH='Settings saved.';save();render()}
+ else if(k==='qstart'){QCFG={topic:d.topic,diff:d.diff};let pool=QS.filter(q=>(d.topic==='all'||q.t===d.topic)&&(d.diff==='Any'||q.l===d.diff));
+  if(!pool.length)pool=QS.filter(q=>d.topic==='all'||q.t===d.topic);if(pool.length)startQuiz(shuf(pool).slice(0,5))}
+ else if(k==='short'){const q=Q.list[Q.i],v=norm(d.sa);Q.pick=-1;record(q.ans.some(a=>norm(a)===v))}
+ else if(k==='chat'){const t=d.msg.trim();if(t)chat(t)}});
+document.addEventListener('input',e=>{const k=e.target.dataset.lib;if(!k)return;LIB[k]=e.target.value;$('#libres').innerHTML=libRes()});
+window.addEventListener('hashchange',render);window.addEventListener('online',net);window.addEventListener('offline',net);
+render();
+})();
+
+</script>
+</body>
+</html>
